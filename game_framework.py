@@ -1,8 +1,9 @@
 """모드 전환 (수업 구조). 모드는 init/finish/pause/resume/handle_events/update/draw를 가진 모듈이다.
 스택에 쌓인 모드는 아래부터 모두 그리고, 맨 위 모드만 입력과 업데이트를 받는다."""
-from pico2d import clear_canvas, update_canvas, get_time, SDL_QUIT
+from pico2d import clear_canvas, update_canvas, get_time, SDL_QUIT, SDL_KEYDOWN, SDLK_m
 
-from input_events import get_events, stop_text_input
+import sound
+from input_events import get_events, stop_text_input, text_input_active
 
 running = False
 stack = []
@@ -51,6 +52,10 @@ def run(start_mode):
         if any(event.type == SDL_QUIT for event in events):
             quit()
             break
+        if not text_input_active():          # M: 소리 켜기/끄기 (글자 입력 중에는 글자로 쓴다)
+            if any(event.type == SDL_KEYDOWN and event.key == SDLK_m for event in events):
+                sound.toggle_mute()
+            events = [e for e in events if not (e.type == SDL_KEYDOWN and e.key == SDLK_m)]
         mode = stack[-1]
         mode.handle_events(events)
         if stack and stack[-1] is mode:
