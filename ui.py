@@ -10,6 +10,7 @@ import ctypes
 from pico2d import load_image, load_font, draw_rectangle, SDL_MOUSEMOTION, SDL_MOUSEBUTTONDOWN, SDL_BUTTON_LEFT
 from sdl2.sdlttf import TTF_SizeUTF8
 
+import sound
 from settings import HEIGHT
 
 PIXEL_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', 'pixel')
@@ -149,7 +150,9 @@ class Button:
         if event.type == SDL_MOUSEMOTION:
             self.hover = self.contains(event.x, event.y)
         elif event.type == SDL_MOUSEBUTTONDOWN and event.button == SDL_BUTTON_LEFT:
-            return self.enabled and self.contains(event.x, event.y)
+            if self.enabled and self.contains(event.x, event.y):
+                sound.play('click')
+                return True
         return False
 
     def draw(self):
@@ -186,7 +189,9 @@ class TextButton:
         if event.type == SDL_MOUSEMOTION:
             self.hover = self.contains(event.x, event.y)
         elif event.type == SDL_MOUSEBUTTONDOWN and event.button == SDL_BUTTON_LEFT:
-            return self.contains(event.x, event.y)
+            if self.contains(event.x, event.y):
+                sound.play('click')
+                return True
         return False
 
     def draw(self):
