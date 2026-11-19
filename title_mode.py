@@ -54,6 +54,7 @@ def init():
     cube_view = CubeView(center=(CUBE_CENTER[0], HEIGHT - CUBE_CENTER[1]), scale=CUBE_SCALE)
     cube_view.enabled = False
     cube_view.scramble(20)
+    cube_view.sounds = False
     turn_timer = 0.0
     selected = characters.load()
     hover_key = None

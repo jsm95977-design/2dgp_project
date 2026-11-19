@@ -6,6 +6,7 @@ import random
 from pico2d import *
 import pico2d.pico2d as pico2d_core
 
+import sound
 from cube import Cube, FACES, IDENTITY, mat_mul, rotation, transform
 
 SCALE = 100           # 큐브 한 칸의 화면 크기(픽셀)
@@ -71,6 +72,7 @@ class CubeView:
         mark_images: highlight 색의 앞면 칸 위에 번갈아 겹칠 이미지들"""
         self.cube = Cube()
         self.scale = scale
+        self.sounds = True           # 층이 돌아갈 때 효과음 (타이틀 장식 큐브는 끈다)
         self.area = area
         self.allow_orbit = allow_orbit
         self.enabled = True       # False면 플레이어 입력으로 돌릴 수 없다
@@ -270,6 +272,8 @@ class CubeView:
         quarters = round(self.turn.target / QUARTER)
         self.cube.turn(self.turn.axis, self.turn.layer, quarters)
         finished, self.turn = self.turn, None
+        if quarters % 4 != 0 and self.sounds:
+            sound.play('shuffle' if finished.auto else 'turn')
         if quarters % 4 != 0 and not finished.auto and self.on_turn:
             self.on_turn()
 
