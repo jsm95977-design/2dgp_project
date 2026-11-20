@@ -14,6 +14,7 @@ from pico2d import *
 import config
 import game_framework
 import piece as piece_logic
+import sound
 import stage_data
 import story_data
 from board import Board
@@ -175,13 +176,18 @@ class Game:
 
         n = len(self.piece)
         gained = n * n * config.PLACE_SCORE
+        sound.play('place')
         # 순서: 배치 → 해 활성화 확인 → 줄 삭제 (활성화된 해가 바로 같은 줄 삭제로 획득될 수 있다)
-        for r, c in board.activate_suns():
+        suns = board.activate_suns()
+        if suns:
+            sound.play('sun')
+        for r, c in suns:
             left, top = cell_tl(r, c)
             self.effects.append(SheetEffect('special/fx_sunrise', 8, left - 64, top - 64, size=192, fps=12))
         self.steel_hit = board.steel_blocked()
         if self.steel_hit:
             self.steel_hit_timer = 0.4
+            sound.play('steel')
         lines, removed, cracked = board.clear_lines()
         self.show_special_changes(board.last_specials)
         for color, n in board.last_broken['colors'].items():
@@ -198,6 +204,9 @@ class Game:
                 left, top = cell_tl(r, c)
                 self.effects.append(SheetEffect('fx/fx_clear_' + color, 8, left - 16, top - 16, delay=0.01 * i))
             self.mascot.cheer()
+            sound.play('clear%d' % min(lines, 3))
+            if self.combo >= 2:
+                sound.play('combo')
             text = {2: 'fx/text_good', 3: 'fx/text_great'}.get(lines, 'fx/text_perfect' if lines >= 4 else None)
             if text:
                 self.effects.append(FloatingText(950, 300, image_name=text, life=1.2))
@@ -214,6 +223,10 @@ class Game:
 
     def show_special_changes(self, specials):
         """줄 삭제로 달이 차오르거나 해·달을 획득했을 때 이펙트"""
+        if specials['collected']:
+            sound.play('collect')
+        elif specials['moon_up']:
+            sound.play('moon_up')
         for r, c in specials['moon_up']:
             left, top = cell_tl(r, c)
             self.effects.append(SheetEffect('special/fx_moon_up', 6, left - 16, top - 16, size=96, fps=10))
@@ -238,6 +251,8 @@ class Game:
     def end_turn(self, extra_obstacles=0):
         """정리: 폭탄 카운트다운 → 방해 블록 생성 → 큐브 자동 섞기. 섞기가 끝나면 다음 턴."""
         exploded, destroyed = self.board.tick_bombs()
+        if exploded:
+            sound.play('bomb')
         for r, c in exploded:
             left, top = cell_tl(r, c)
             self.effects.append(SheetEffect('special/fx_explosion', 8, left - 64, top - 64, size=192, fps=12))
@@ -247,7 +262,10 @@ class Game:
         count = (0 if self.stage else config.obstacles_for_turn(self.turn)) + extra_obstacles
         hps = [config.DURABLE_HP if self.turn >= config.DURABLE_FROM_TURN and random.random() < config.DURABLE_CHANCE
                else config.NORMAL_HP for _ in range(count)]
-        for r, c in self.board.spawn_obstacles(hps):
+        spawned = self.board.spawn_obstacles(hps)
+        if spawned:
+            sound.play('spawn')
+        for r, c in spawned:
             left, top = cell_tl(r, c)
             self.effects.append(SheetEffect('fx/fx_spawn', 6, left - 16, top - 16, fps=12))
         self.cube_view.queue_random_turns(config.shuffles_for_turn(self.turn))
@@ -278,6 +296,8 @@ class Game:
         self.state, self.state_timer = STATE_OVER, OVER_DELAY
         self.dragging = False
         self.mascot.gameover = True
+        sound.stop_music()
+        sound.play('gameover')
         if self.stage:
             stage_data.record_result(self.stage, 0, self.score)
         else:
@@ -287,6 +307,8 @@ class Game:
         self.stars = config.stars_for(self.turn_limit - self.turn, self.turn_limit)
         self.state, self.state_timer = STATE_CLEAR, OVER_DELAY
         self.mascot.cheer()
+        sound.stop_music()
+        sound.play('stage_clear')
         stage_data.record_result(self.stage, self.stars, self.score)
 
     # ---------- 입력 ----------
@@ -327,6 +349,8 @@ class Game:
             self.update_drop_cell()
             if self.drop_cell and self.state == STATE_ROTATE and self.board.can_place(self.piece, *self.drop_cell):
                 self.place_piece(*self.drop_cell)
+            elif self.drop_cell:
+                sound.play('deny')          # 판 위에 놓았지만 자리가 없다
             return
 
         if not self.dragging:
@@ -513,6 +537,7 @@ def open_pause():
 def init():
     global game
     game = Game()
+    sound.music('bgm_play')
 
 
 def finish():
