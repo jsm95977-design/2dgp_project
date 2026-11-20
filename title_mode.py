@@ -3,6 +3,7 @@ from pico2d import SDL_KEYDOWN, SDLK_ESCAPE, SDLK_RETURN, SDLK_SPACE, SDLK_LEFT,
 
 import characters
 import game_framework
+import sound
 import mode_select_mode
 from cube_view import CubeView
 from mascot import Mascot
@@ -44,12 +45,14 @@ def choose(key):
     global selected, hero
     selected = key
     characters.save(key)
+    sound.play('click')
     hero = Mascot(*HERO_CENTER, HERO_SIZE, key)
     hero.cheer()
 
 
 def init():
     global start_button, cube_view, turn_timer, selected, hover_key, hero, cards
+    sound.music('bgm_title')
     start_button = Button('title/btn_start', 480, 548)
     cube_view = CubeView(center=(CUBE_CENTER[0], HEIGHT - CUBE_CENTER[1]), scale=CUBE_SCALE)
     cube_view.enabled = False
