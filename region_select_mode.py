@@ -10,6 +10,7 @@
 from pico2d import SDL_KEYDOWN, SDLK_ESCAPE, SDLK_F1, SDL_MOUSEMOTION, SDL_MOUSEBUTTONDOWN, SDL_BUTTON_LEFT
 
 import game_framework
+import sound
 import stage_data
 import story_data
 from settings import HEIGHT
@@ -68,6 +69,7 @@ def go_back():
 
 def init():
     global back_button, hover, cleared, story_buttons, notice_timer
+    sound.music('bgm_title')
     back_button = Button('buttons/icon_back', 16, 16, hit_h=64)
     story_buttons = [TextButton('스토리 보기', ICON_POS[r['key']][0] + ICON // 2,
                                 ICON_POS[r['key']][1] - STORY_BUTTON_GAP)

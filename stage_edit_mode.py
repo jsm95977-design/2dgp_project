@@ -9,6 +9,7 @@
 from pico2d import *
 
 import game_framework
+import sound
 import stage_data
 import story_data
 from config import COLORS, BOARD_SIZE
@@ -187,6 +188,7 @@ def go_back():
 
 def init():
     global data, tool, painting, back_button, saved_timer
+    sound.music('bgm_title')
     data = stage_data.load(stage)
     tool, painting, saved_timer = 0, None, 0.0
     finish_editing()

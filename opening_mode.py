@@ -9,6 +9,7 @@
 from pico2d import SDL_KEYDOWN, SDLK_ESCAPE, SDLK_RETURN, SDLK_SPACE, SDL_MOUSEBUTTONDOWN, SDL_BUTTON_LEFT
 
 import game_framework
+import sound
 import story_data
 from settings import HEIGHT
 from ui import img, draw_tl, draw_frame, font, Button
@@ -64,6 +65,7 @@ def finish_opening():
 
 def init():
     global scene_i, line_i, shown_chars, arrow_timer, skip_button
+    sound.music('bgm_title')
     scene_i = line_i = 0
     shown_chars = arrow_timer = 0.0
     skip_button = Button('story/btn_skip', 976, 24, hit_h=76)

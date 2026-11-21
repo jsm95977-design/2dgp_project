@@ -2,6 +2,7 @@
 from pico2d import SDL_KEYDOWN, SDLK_ESCAPE
 
 import game_framework
+import sound
 from mascot import Mascot
 from ui import img, draw_tl, Button
 
@@ -17,6 +18,7 @@ def go_back():
 
 def init():
     global endless_button, stage_button, back_button, mascot
+    sound.music('bgm_title')
     endless_button = Button('buttons/btn_endless', BUTTON_LEFT, 340)
     stage_button = Button('buttons/btn_stage', BUTTON_LEFT, 476)
     back_button = Button('buttons/icon_back', 16, 16, hit_h=64)

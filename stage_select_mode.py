@@ -9,6 +9,7 @@
 from pico2d import SDL_KEYDOWN, SDLK_ESCAPE, SDLK_F1, SDLK_RETURN, SDL_MOUSEMOTION, SDL_MOUSEBUTTONDOWN, SDL_BUTTON_LEFT
 
 import game_framework
+import sound
 import stage_data
 import story_data
 from ui import img, draw_tl, draw_number, draw_hint_bar, inside, Button
@@ -93,6 +94,7 @@ def open_editor():
 
 def init():
     global back_button, hover_stage, selected_stage, edited_stages, progress
+    sound.music('bgm_title')
     back_button = Button('buttons/icon_back', 16, 16, hit_h=64)
     hover_stage = None
     if selected_stage not in stages():    # 다른 지역에서 고른 스테이지는 잊는다
