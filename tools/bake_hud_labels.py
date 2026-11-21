@@ -4,7 +4,8 @@
 글자 자리를 바탕으로 덮고, 같은 색·같은 어두운 테두리로 Galmuri11 Bold를 12px 격자의 정확한 배수 크기에
 안티앨리어싱 없이(Solid) 그려 픽셀 느낌은 유지하면서 더 또렷하게 만든다.
 
-대상: HUD 패널(점수·턴·이번·다음·블록), 일시정지 창 제목, 계속하기·타이틀로 버튼(기본/hover)
+대상: HUD 패널(점수·턴·이번·다음·블록), 일시정지 창 제목, 계속하기·타이틀로 버튼(기본/hover),
+      지구·우주 스킨의 HUD 패널과 일시정지 창 제목
 
 실행: python tools/bake_hud_labels.py   (assets/pixel/의 PNG를 덮어쓴다. 여러 번 실행해도 결과가 같다)
 """
@@ -51,6 +52,17 @@ LABELS = {
     'buttons/btn_title': [dict(BUTTON, rect=(60, 26, 260, 80), text='타이틀로', center=(160, 52))],
     'buttons/btn_title_hover': [dict(BUTTON, rect=(60, 22, 260, 76), text='타이틀로', center=(160, 48))],
 }
+
+# 지구·우주 스킨(maps/{지역}/)도 같은 글자를 같은 자리에 굽는다. 바탕이 지역마다 달라서
+# 한 색 대신 줄마다 글자 옆 빈자리(x)의 바탕색으로 덮는다
+REGION_SAMPLE_X = {'hud/score_panel': 124, 'hud/turn_panel': 80, 'hud/color_panel': 124,
+                   'hud/block_preview_panel': 132, 'windows/pause_window': 30}
+for region in ('earth', 'space'):
+    for name, x in REGION_SAMPLE_X.items():
+        LABELS['maps/%s/%s' % (region, name)] = [dict(label, fill=('row', x)) for label in LABELS[name]]
+    # 지역 창 제목은 원래 글자 그림자가 조금 더 아래까지 내려와 있다
+    title = LABELS['maps/%s/windows/pause_window' % region][0]
+    title['rect'] = title['rect'][:3] + (138,)
 
 fonts = {}
 
