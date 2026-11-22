@@ -33,8 +33,26 @@ OPENING = [
     ]},
 ]
 
-# 지역마다 보여 줄 이야기 (지역 선택의 '스토리 보기' 버튼). 없는 지역은 아직 준비 중
-STORIES = {'village': OPENING}
+# ---------- 지구·우주 편과 엔딩 (story_earth_space.py) ----------
+# 장면 그림은 maps/cutscenes/ 에 있다. 이야기 조각마다 id를 붙여 본 것을 기록한다.
+#   '{지역}/intro'   그 지역에 처음 들어갈 때
+#   '{지역}/middle1', '{지역}/middle2'   지역 스테이지의 1/3, 2/3 지점을 처음 깼을 때
+#   '{지역}/clear'   지역 마지막 스테이지를 처음 깼을 때 (우주는 이어서 'ending')
+import story_earth_space
+
+
+def _cutscenes(scenes):
+    return [{'image': 'maps/cutscenes/' + scene['image'], 'lines': scene['lines']} for scene in scenes]
+
+
+REGION_STORIES = {}
+for _key, _story in (('earth', story_earth_space.EARTH_STORY), ('space', story_earth_space.SPACE_STORY)):
+    REGION_STORIES[_key] = {'intro': _cutscenes(_story['intro']),
+                            'middle1': _cutscenes(_story['middle'][0]),
+                            'middle2': _cutscenes(_story['middle'][1]),
+                            'clear': _cutscenes(_story['clear'])}
+ENDING = _cutscenes(story_earth_space.ENDING)
+STORY_PARTS = ('intro', 'middle1', 'middle2', 'clear')
 
 # 이름표 이미지 (내레이션은 이름표 없음)
 NAME_PLATES = {'큐비': 'story/name_kubi.png'}
@@ -121,3 +139,79 @@ def mark_opening_seen():
             f.write('1')
     except OSError:
         pass
+
+
+# ---------- 지역 이야기를 봤는지 (story_seen.json) ----------
+import json
+
+STORY_SEEN_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'story_seen.json')
+
+
+def seen_stories():
+    try:
+        with open(STORY_SEEN_FILE, encoding='utf-8') as f:
+            seen = json.load(f)
+    except (OSError, ValueError):
+        return set()
+    return set(seen) if isinstance(seen, list) else set()
+
+
+def mark_stories_seen(ids):
+    seen = seen_stories() | set(ids)
+    try:
+        tmp = STORY_SEEN_FILE + '.tmp'
+        with open(tmp, 'w', encoding='utf-8') as f:
+            json.dump(sorted(seen), f, ensure_ascii=False)
+        os.replace(tmp, STORY_SEEN_FILE)
+    except OSError:
+        pass
+
+
+def story_scenes(story_id):
+    """'earth/intro' → 장면 목록, 'ending' → 엔딩"""
+    if story_id == 'ending':
+        return ENDING
+    key, part = story_id.split('/')
+    return REGION_STORIES[key][part]
+
+
+def intro_to_show(region_index):
+    """그 지역에 들어갈 때 보여 줄 시작 이야기 id (이미 봤거나 없으면 None)"""
+    key = REGIONS[region_index]['key']
+    story_id = key + '/intro'
+    if key in REGION_STORIES and story_id not in seen_stories():
+        return story_id
+    return None
+
+
+def stories_after_clear(stage):
+    """stage를 깼을 때 보여 줄 이야기 id 목록 (아직 안 본 것만).
+    지역 스테이지의 1/3, 2/3 지점이면 중간 이야기, 마지막 스테이지면 클리어 이야기 (우주는 엔딩까지)"""
+    i, local = region_of(stage)
+    key = REGIONS[i]['key']
+    if key not in REGION_STORIES:
+        return []
+    count = REGIONS[i]['stages']
+    ids = []
+    middles = story_earth_space.middle_points(count)
+    if local in middles:
+        ids.append('%s/middle%d' % (key, middles.index(local) + 1))
+    if local == count:
+        ids.append(key + '/clear')
+        if i == len(REGIONS) - 1:
+            ids.append('ending')
+    seen = seen_stories()
+    return [story_id for story_id in ids if story_id not in seen]
+
+
+def replay_ids(region_index):
+    """'스토리 보기'로 다시 볼 이야기: 시작 이야기 + 지금까지 본 이야기 (순서대로).
+    큐브마을은 오프닝이라 빈 목록 (opening_mode가 OPENING을 쓴다)"""
+    key = REGIONS[region_index]['key']
+    if key not in REGION_STORIES:
+        return []
+    seen = seen_stories()
+    ids = [key + '/intro'] + ['%s/%s' % (key, part) for part in STORY_PARTS[1:] if '%s/%s' % (key, part) in seen]
+    if key == REGIONS[-1]['key'] and 'ending' in seen:
+        ids.append('ending')
+    return ids
