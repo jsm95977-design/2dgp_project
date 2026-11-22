@@ -92,8 +92,29 @@ def draw_hint_bar(text, left, top, size=18):
     draw_text(text, left + pad_x, top + pad_y + 2, size, (220, 220, 240))
 
 
+# 지역 스킨: 지구·우주 스테이지에서는 아래 이미지들을 maps/{지역}/ 의 같은 이름 파일로 바꿔 그린다
+# (assets/pixel/maps/MAPS_GUIDE.md). 색 블록·특수 블록·큐브·버튼·숫자는 모든 지역이 같다.
+SKINNED = {'board/play_bg': 'play_bg', 'board/board': 'board', 'board/cell_empty': 'cell_empty',
+           'board/obstacle_hp1': 'obstacle_hp1', 'board/obstacle_hp2': 'obstacle_hp2',
+           'board/obstacle_hp3': 'obstacle_hp3',
+           'hud/energy_gauge': 'hud/energy_gauge', 'hud/turn_panel': 'hud/turn_panel',
+           'hud/score_panel': 'hud/score_panel', 'hud/color_panel': 'hud/color_panel',
+           'hud/block_preview_panel': 'hud/block_preview_panel',
+           'windows/pause_window': 'windows/pause_window', 'windows/gameover_window': 'windows/gameover_window',
+           'windows/clear_window': 'windows/clear_window'}
+skin = None          # None이면 기본(큐브마을), 'earth' / 'space'
+
+
+def set_skin(region_key):
+    """지역 스킨 바꾸기. 스킨이 없는 지역(큐브마을)은 None"""
+    global skin
+    skin = region_key if region_key in ('earth', 'space') else None
+
+
 def img(path):
     """'hud/score_panel' 처럼 확장자 없이 부른다. 한 번 불러온 이미지는 재사용한다."""
+    if skin and path in SKINNED:
+        path = 'maps/%s/%s' % (skin, SKINNED[path])
     if path not in _cache:
         _cache[path] = load_image(os.path.join(PIXEL_DIR, path + '.png'))
     return _cache[path]

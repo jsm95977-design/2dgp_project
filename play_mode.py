@@ -24,6 +24,7 @@ from effect import SheetEffect, FloatingText
 from mascot import Mascot
 from speech_bubble import draw_bubble
 from settings import HEIGHT
+import ui
 from ui import img, draw_tl, draw_part, draw_number, draw_text, inside, Button
 
 # ---- 배치 (화면 왼쪽 위 기준, UI_GUIDE.md) ----
@@ -100,6 +101,7 @@ class Game:
         self.stars = 0
         if self.stage:
             data = stage_data.load(self.stage)
+            ui.set_skin(story_data.REGIONS[story_data.region_of(self.stage)[0]]['key'])   # 지구·우주 스킨
             self.board.cells = [list(row) for row in data['cells']]
             self.turn_limit = data['turns']
             self.goal_type, self.goal, self.goal_color = data['goal_type'], data['goal'], data['goal_color']
@@ -536,6 +538,7 @@ def open_pause():
 # ---------- 모드 함수 ----------
 def init():
     global game
+    ui.set_skin(None)          # 무한 모드는 기본 스킨 (스테이지면 Game이 지역 스킨으로 바꾼다)
     game = Game()
     sound.music('bgm_play')
 
@@ -543,6 +546,7 @@ def init():
 def finish():
     global game
     game = None
+    ui.set_skin(None)
 
 
 def pause():

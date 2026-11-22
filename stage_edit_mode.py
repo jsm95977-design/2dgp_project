@@ -16,6 +16,7 @@ from config import COLORS, BOARD_SIZE
 from settings import HEIGHT
 from cell_view import draw_cell
 from input_events import start_text_input, stop_text_input
+import ui
 from ui import fill_tl, text_width, img, draw_tl, draw_number, draw_text, inside, Button
 
 BOARD_POS = (650, 60)
@@ -190,6 +191,7 @@ def init():
     global data, tool, painting, back_button, saved_timer
     sound.music('bgm_title')
     data = stage_data.load(stage)
+    ui.set_skin(story_data.REGIONS[story_data.region_of(stage)[0]]['key'])   # 플레이할 때와 같은 지역 스킨
     tool, painting, saved_timer = 0, None, 0.0
     finish_editing()
     back_button = Button('buttons/icon_back', 16, 16, hit_h=64)
@@ -197,6 +199,7 @@ def init():
 
 def finish():
     finish_editing()
+    ui.set_skin(None)
 
 
 def pause():
