@@ -57,7 +57,7 @@ def handle_events(events):
                 game_framework.change_mode(region_select_mode)
             else:                                   # 처음 한 번만 오프닝 컷신
                 import opening_mode
-                game_framework.change_mode(opening_mode)
+                opening_mode.play(story_data.OPENING)
             return
 
 

@@ -3,8 +3,9 @@
 장면 그림 → 대사 상자 → (큐비 이름표) → 대사 → 다음 화살표 → 건너뛰기 순서로 그린다.
 - 대사는 한 글자씩 나타난다. 다 나오기 전에 클릭하면 한 번에 다 보여 준다.
 - 클릭 / 스페이스 / Enter: 다음 대사. 장면의 마지막 대사 다음에는 다음 장면 그림.
-- 마지막 대사 다음, 또는 건너뛰기(버튼·ESC)를 누르면 본 것으로 기록하고 지역 선택으로 간다.
-- script를 바꾸면 다른 이야기도 같은 화면으로 보여 줄 수 있다 (지역 선택의 '스토리 보기').
+- 마지막 대사 다음, 또는 건너뛰기(버튼·ESC)를 누르면 본 것으로 기록하고 다음 화면으로 간다.
+- play(장면들, then, ids)로 지구·우주 편, 엔딩도 같은 화면으로 보여 준다.
+  then: 끝나면 부를 함수 (없으면 지역 선택), ids: 끝나면 '봤음'으로 기록할 이야기 id
 """
 from pico2d import SDL_KEYDOWN, SDLK_ESCAPE, SDLK_RETURN, SDLK_SPACE, SDL_MOUSEBUTTONDOWN, SDL_BUTTON_LEFT
 
@@ -23,6 +24,8 @@ ARROW_BLINK = 0.4
 CHARS_PER_SEC = 30
 
 script = story_data.OPENING     # 보여 줄 이야기 (장면 목록)
+on_done = None                  # 끝났을 때 부를 함수 (None이면 지역 선택으로)
+story_ids = ()                  # 끝났을 때 본 것으로 기록할 이야기 id
 scene_i = line_i = 0
 shown_chars = 0.0
 arrow_timer = 0.0
@@ -56,11 +59,23 @@ def advance():
         finish_opening()
 
 
+def play(scenes, then=None, ids=()):
+    """장면 목록을 보여 주고, 끝나면 then()을 부른다"""
+    global script, on_done, story_ids
+    script, on_done, story_ids = scenes, then, tuple(ids)
+    game_framework.change_mode(this_module())
+
+
 def finish_opening():
     if script is story_data.OPENING:
         story_data.mark_opening_seen()
-    import region_select_mode
-    game_framework.change_mode(region_select_mode)
+    if story_ids:
+        story_data.mark_stories_seen(story_ids)
+    if on_done:
+        on_done()
+    else:
+        import region_select_mode
+        game_framework.change_mode(region_select_mode)
 
 
 def init():
