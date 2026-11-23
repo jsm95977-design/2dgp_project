@@ -4,9 +4,12 @@
   앞 지역의 스테이지를 모두 깨면 다음 지역이 열린다 (story_data.is_unlocked).
 - 마우스를 올리면 _hover 아이콘. 이름표 아래에 깬 스테이지 수 (★ 12/30).
 - F1: 마우스가 올라간 지역은 잠겨 있어도 스테이지 선택으로 들어간다 (맵 편집용).
-- 아이콘 위 '스토리 보기' 버튼: 큐브마을은 오프닝을 다시 보여 주고,
-  지구·우주는 아직 이야기가 없어 '준비 중' 안내만 띄운다 (story_data.STORIES).
+- 지구·우주에 처음 들어갈 때는 그 지역의 시작 이야기를 먼저 보여 준다.
+- 아이콘 위 '스토리 보기' 버튼: 큐브마을은 오프닝, 지구·우주는 시작 이야기 + 지금까지 본 이야기를 다시 보여 준다.
+  잠긴 지역은 아직 볼 수 없다고 안내한다.
 """
+import sys
+
 from pico2d import SDL_KEYDOWN, SDLK_ESCAPE, SDLK_F1, SDL_MOUSEMOTION, SDL_MOUSEBUTTONDOWN, SDL_BUTTON_LEFT
 
 import game_framework
@@ -43,9 +46,16 @@ def unlocked(i):
     return story_data.is_unlocked(i, cleared)
 
 
-def open_region(i):
+def open_region(i, story=True):
+    """지역의 스테이지 선택으로. 처음 들어가는 지역이면 시작 이야기부터 (story=False면 건너뜀, F1 편집용)"""
     import stage_select_mode
     stage_select_mode.region = i
+    intro = story_data.intro_to_show(i) if story else None
+    if intro:
+        import opening_mode
+        opening_mode.play(story_data.story_scenes(intro), lambda: game_framework.change_mode(stage_select_mode),
+                          ids=[intro])
+        return
     game_framework.change_mode(stage_select_mode)
 
 
@@ -53,13 +63,15 @@ def show_story(i):
     """그 지역 이야기를 보여 준다. 아직 없으면 준비 중 안내"""
     global notice, notice_timer
     region = story_data.REGIONS[i]
-    script = story_data.STORIES.get(region['key'])
-    if script is None:
-        notice, notice_timer = '%s 스토리는 준비 중이에요!' % region['name'], NOTICE_TIME
-        return
     import opening_mode
-    opening_mode.script = script
-    game_framework.change_mode(opening_mode)
+    if i == 0:
+        opening_mode.play(story_data.OPENING)
+        return
+    if not unlocked(i):
+        notice, notice_timer = '%s에 가면 이야기를 볼 수 있어요!' % region['name'], NOTICE_TIME
+        return
+    scenes = [scene for story_id in story_data.replay_ids(i) for scene in story_data.story_scenes(story_id)]
+    opening_mode.play(scenes, lambda: game_framework.change_mode(sys.modules[__name__]))
 
 
 def go_back():
@@ -98,7 +110,7 @@ def handle_events(events):
             go_back()
             return
         if event.type == SDL_KEYDOWN and event.key == SDLK_F1 and hover is not None:
-            open_region(hover)       # 편집용: 잠긴 지역도 들어간다
+            open_region(hover, story=False)       # 편집용: 잠긴 지역도 들어간다 (이야기 없이)
             return
         if back_button.handle_event(event):
             go_back()
