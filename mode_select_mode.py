@@ -40,7 +40,8 @@ def resume():
 def handle_events(events):
     for event in events:
         if event.type == SDL_KEYDOWN and event.key == SDLK_ESCAPE:
-            go_back()
+            import options_mode
+            options_mode.open_options()      # 설정 창 (뒤로가기는 왼쪽 위 버튼)
             return
         if back_button.handle_event(event):
             go_back()

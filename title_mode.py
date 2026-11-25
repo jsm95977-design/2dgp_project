@@ -85,7 +85,8 @@ def handle_events(events):
     global hover_key
     for event in events:
         if event.type == SDL_KEYDOWN and event.key == SDLK_ESCAPE:
-            game_framework.quit()
+            import options_mode
+            options_mode.open_options()      # 설정 창 (게임 종료도 여기서)
             return
         if start_button.handle_event(event) or (event.type == SDL_KEYDOWN and event.key in (SDLK_RETURN, SDLK_SPACE)):
             game_framework.change_mode(mode_select_mode)

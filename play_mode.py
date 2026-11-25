@@ -317,7 +317,7 @@ class Game:
     def handle_event(self, event):
         if event.type == SDL_KEYDOWN:
             if event.key == SDLK_ESCAPE:
-                open_pause()
+                open_options()
             elif event.key == SDLK_p:
                 self.pass_turn()
             elif event.key == SDLK_r:
@@ -526,6 +526,14 @@ def save_highscore(score):
     if score > load_highscore():
         with open(config.HIGHSCORE_FILE, 'w') as f:
             f.write(str(score))
+
+
+def open_options():
+    """ESC: 설정 창 (음량·타이틀로·게임 종료). 결과 연출 중에는 열지 않는다"""
+    if game.state in (STATE_OVER, STATE_CLEAR):
+        return
+    import options_mode
+    options_mode.open_options()
 
 
 def open_pause():

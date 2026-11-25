@@ -107,7 +107,8 @@ def handle_events(events):
     global hover
     for event in events:
         if event.type == SDL_KEYDOWN and event.key == SDLK_ESCAPE:
-            go_back()
+            import options_mode
+            options_mode.open_options()      # 설정 창 (뒤로가기는 왼쪽 위 버튼)
             return
         if event.type == SDL_KEYDOWN and event.key == SDLK_F1 and hover is not None:
             open_region(hover, story=False)       # 편집용: 잠긴 지역도 들어간다 (이야기 없이)

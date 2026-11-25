@@ -4,7 +4,7 @@
 - 타일 숫자는 지역 안 번호(1부터), 맵·기록은 전체 번호(story_data: 큐브마을 1~20, 지구 21~50 ...)
 - 처음 클릭은 선택, 선택된 타일을 한 번 더 누르거나 Enter면 맵이 있을 때 플레이
 - F1: 선택한(없으면 마우스가 올라간, 그것도 없으면 첫) 스테이지 편집
-- 뒤로 / ESC: 지역 선택
+- 뒤로: 지역 선택 / ESC: 설정 창
 """
 from pico2d import SDL_KEYDOWN, SDLK_ESCAPE, SDLK_F1, SDLK_RETURN, SDL_MOUSEMOTION, SDL_MOUSEBUTTONDOWN, SDL_BUTTON_LEFT
 
@@ -119,7 +119,8 @@ def handle_events(events):
     global hover_stage
     for event in events:
         if event.type == SDL_KEYDOWN and event.key == SDLK_ESCAPE:
-            go_back()
+            import options_mode
+            options_mode.open_options()      # 설정 창 (뒤로가기는 왼쪽 위 버튼)
             return
         if event.type == SDL_KEYDOWN and event.key == SDLK_F1:
             open_editor()
