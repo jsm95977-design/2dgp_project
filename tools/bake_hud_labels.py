@@ -64,6 +64,20 @@ for region in ('earth', 'space'):
     title = LABELS['maps/%s/windows/pause_window' % region][0]
     title['rect'] = title['rect'][:3] + (138,)
 
+# 우주 맵 화면: 제목(지금 스토리에 맞는 부제)과 스테이지 이름표 (원래 글자는 뭉툭한 예전 글꼴)
+LABELS['maps/space/map_title'] = [
+    dict(font='G11B', size=72, fill=('row', 28), rect=(24, 18, 680, 102), text='우주',
+         color=TITLE_BANDS, center=(352, 56)),
+    dict(font='G11B', size=36, fill=('row', 28), rect=(24, 102, 680, 148), text='마을 큐브의 마지막 조각',
+         color=WHITE, center=(352, 124))]
+SPACE_STAGE_NAMES = ['달 기지', '붉은 행성', '고리 행성', '소행성 지대', '별무리']
+SPACE_NAME_WIDTHS = [280, 324, 324, 368, 324]
+for i, (name, w) in enumerate(zip(SPACE_STAGE_NAMES, SPACE_NAME_WIDTHS), 1):
+    LABELS['maps/space/stage_name_%d' % i] = [
+        dict(HUD, fill=('row', w - 22), rect=(16, 10, w - 22, 62), text=str(i), color=YELLOW, center=(34, 36)),
+        dict(HUD, fill=('row', w - 22), rect=(58, 10, w - 22, 62), text=name, color=WHITE,
+             center=((52 + w - 34) // 2, 36))]
+
 fonts = {}
 
 
