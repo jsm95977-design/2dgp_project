@@ -61,7 +61,7 @@ NAME_PLATES = {'큐비': 'story/name_kubi.png'}
 REGIONS = [
     {'key': 'village', 'name': '큐브마을', 'stages': 20},
     {'key': 'earth',   'name': '지구',     'stages': 30},
-    {'key': 'space',   'name': '우주',     'stages': 30},   # 스테이지 수는 아직 미정
+    {'key': 'space',   'name': '우주',     'stages': 5},    # 행성 5개 (우주 맵 화면, 아주 어려움)
 ]
 
 
@@ -86,7 +86,7 @@ def is_unlocked(region_index, cleared):
 
 
 # ---------- 스테이지 번호 ↔ 지역 ----------
-# 스테이지 번호는 지역을 이어서 매긴다: 큐브마을 1~20, 지구 21~50, 우주 51~80
+# 스테이지 번호는 지역을 이어서 매긴다: 큐브마을 1~20, 지구 21~50, 우주 51~55
 # (stages.json, stage_progress.json은 이 전체 번호를 쓴다)
 
 def first_stage(region_index):
