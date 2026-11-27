@@ -49,14 +49,12 @@ def unlocked(i):
 def open_region(i, story=True):
     """지역의 스테이지 선택으로. 처음 들어가는 지역이면 시작 이야기부터 (story=False면 건너뜀, F1 편집용)"""
     import stage_select_mode
-    stage_select_mode.region = i
     intro = story_data.intro_to_show(i) if story else None
     if intro:
         import opening_mode
-        opening_mode.play(story_data.story_scenes(intro), lambda: game_framework.change_mode(stage_select_mode),
-                          ids=[intro])
+        opening_mode.play(story_data.story_scenes(intro), lambda: stage_select_mode.enter(i), ids=[intro])
         return
-    game_framework.change_mode(stage_select_mode)
+    stage_select_mode.enter(i)
 
 
 def show_story(i):

@@ -29,13 +29,27 @@ edited_stages = set()
 progress = {}
 
 
+def screen_for(i):
+    """지역의 스테이지 선택 화면: 우주는 행성 맵(space_map_mode), 나머지는 이 타일 화면"""
+    if story_data.REGIONS[i]['key'] == 'space':
+        import space_map_mode
+        return space_map_mode
+    import sys
+    return sys.modules[__name__]
+
+
+def enter(i):
+    """i번 지역의 스테이지 선택 화면으로"""
+    global region
+    region = i
+    game_framework.change_mode(screen_for(i))
+
+
 def show(stage):
     """stage가 든 지역의 스테이지 선택 화면으로 가고, 그 스테이지를 선택해 둔다"""
-    global region, selected_stage
-    region = story_data.region_of(stage)[0]
+    global selected_stage
     selected_stage = stage
-    import sys
-    game_framework.change_mode(sys.modules[__name__])
+    enter(story_data.region_of(stage)[0])
 
 
 def stages():
