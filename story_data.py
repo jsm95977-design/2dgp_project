@@ -185,7 +185,13 @@ def intro_to_show(region_index):
 
 
 def stories_after_clear(stage):
-    """stage를 깼을 때 보여 줄 이야기 id 목록 (아직 안 본 것만).
+    """stage를 깼을 때 보여 줄 이야기 id 목록 (아직 안 본 것만)"""
+    seen = seen_stories()
+    return [story_id for story_id in stage_stories(stage) if story_id not in seen]
+
+
+def stage_stories(stage):
+    """stage에 붙은 이야기 id 목록 (본 것과 상관없이, 다시 보기용).
     지역 스테이지의 1/3, 2/3 지점이면 중간 이야기, 마지막 스테이지면 클리어 이야기 (우주는 엔딩까지)"""
     i, local = region_of(stage)
     key = REGIONS[i]['key']
@@ -200,8 +206,7 @@ def stories_after_clear(stage):
         ids.append(key + '/clear')
         if i == len(REGIONS) - 1:
             ids.append('ending')
-    seen = seen_stories()
-    return [story_id for story_id in ids if story_id not in seen]
+    return ids
 
 
 def replay_ids(region_index):
