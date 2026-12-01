@@ -182,7 +182,7 @@ def make_repository_guide(checked_path: str) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Git 저장소 활동 보고서를 생성합니다.")
     parser.add_argument("repository", nargs="?", help="분석할 Git 저장소 경로(기본: 현재 폴더)")
-    parser.add_argument("-o", "--output", default="git-audit-report.html", help="출력 HTML 파일명")
+    parser.add_argument("-o", "--output", default="2dgp_3차 감사통계보고서_2024184041_조성민.html", help="출력 HTML 파일명")
     parser.add_argument("--no-open", action="store_true", help="보고서 생성 후 브라우저를 열지 않음")
     args = parser.parse_args()
     try:
