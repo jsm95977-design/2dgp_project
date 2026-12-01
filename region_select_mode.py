@@ -166,4 +166,3 @@ def draw():
         button.draw()
     if notice_timer > 0:
         draw_hint_bar(notice, 640 - (text_width(notice, 24) + 24) // 2, 600, 24)
-    draw_hint_bar('F1: 마우스를 올린 지역은 잠겨 있어도 들어가기 (맵 편집용)', 24, 672)
