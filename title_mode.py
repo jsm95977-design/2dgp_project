@@ -8,7 +8,7 @@ import mode_select_mode
 from cube_view import CubeView
 from mascot import Mascot
 from settings import HEIGHT
-from ui import img, draw_tl, draw_tl_scaled, draw_text, inside, Button
+from ui import img, draw_tl, draw_tl_scaled, draw_text, text_width, fill_tl, inside, Button
 
 CUBE_CENTER, CUBE_SCALE = (640, 400), 52
 SPIN_SPEED = 0.5        # 라디안/초
@@ -17,7 +17,9 @@ TURN_INTERVAL = 1.4     # 이 간격마다 층 하나를 돌린다
 # 캐릭터 선택: 오른쪽에 타일 3개, 고른 캐릭터는 왼쪽 언덕 위에 크게
 CARD, CARD_GAP = 108, 10
 CARDS_LEFT, CARDS_TOP = 900, 300
-LABEL_COLOR = (40, 40, 90)
+PANEL_PAD, PANEL_HEAD, PANEL_FOOT = 16, 56, 44       # 판 여백, 제목 칸 높이, 이름 칸 높이
+PANEL_BORDER, PANEL_FILL = (36, 25, 92), (43, 37, 88)
+TITLE_COLOR, NAME_COLOR, SELECTED_COLOR = (255, 255, 255), (200, 200, 225), (255, 214, 70)
 HERO_CENTER, HERO_SIZE = (190, 500), 220
 
 start_button = None
@@ -114,17 +116,26 @@ def update(dt):
         mascot.update(dt)
 
 
+def draw_centered(text, center_x, top, size, color):
+    draw_text(text, center_x - text_width(text, size) // 2, top, size, color)
+
+
 def draw_character_select():
-    draw_text('캐릭터 선택', CARDS_LEFT, CARDS_TOP - 36, 24, LABEL_COLOR)
+    """HUD 패널 색의 판 위에 제목, 캐릭터 타일 3개, 이름을 가운데 맞춰 그린다"""
+    cards_w = CARD * len(characters.KEYS) + CARD_GAP * (len(characters.KEYS) - 1)
+    left, top = CARDS_LEFT - PANEL_PAD, CARDS_TOP - PANEL_HEAD
+    w, h = cards_w + 2 * PANEL_PAD, PANEL_HEAD + CARD + PANEL_FOOT
+    fill_tl(left, top, w, h, PANEL_BORDER)
+    fill_tl(left + 3, top + 3, w - 6, h - 6, PANEL_FILL)
+    draw_centered('캐릭터 선택', CARDS_LEFT + cards_w // 2, top + 14, 24, TITLE_COLOR)
     for i, key in enumerate(characters.KEYS):
-        left, top = card_tl(i)
+        card_left, card_top = card_tl(i)
         active = key in (selected, hover_key)
-        draw_tl_scaled(img('windows/stage_tile_hover' if active else 'windows/stage_tile'), left, top, CARD, CARD)
+        draw_tl_scaled(img('windows/stage_tile_hover' if active else 'windows/stage_tile'),
+                       card_left, card_top, CARD, CARD)
         cards[key].draw()
-        name = characters.name_of(key)
-        color = (200, 60, 40) if key == selected else LABEL_COLOR
-        draw_text(name, left + CARD // 2 - 11 * len(name), top + CARD + 8, 22, color)
-    draw_text('← → 또는 클릭', CARDS_LEFT, CARDS_TOP + CARD + 44, 18, LABEL_COLOR)
+        color = SELECTED_COLOR if key == selected else NAME_COLOR
+        draw_centered(characters.name_of(key), card_left + CARD // 2, card_top + CARD + 10, 20, color)
 
 
 def draw():
