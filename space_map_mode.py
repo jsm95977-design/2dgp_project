@@ -220,4 +220,3 @@ def draw():
         story_button.draw()
     if notice_timer > 0:
         draw_hint_bar(notice, 640 - (text_width(notice, 24) + 24) // 2, 196, 24)
-    draw_hint_bar('행성을 누르면 출발! (앞 행성을 깨야 다음 행성이 열려요)   F1: 편집 모드', 24, 672)

@@ -12,7 +12,7 @@ import game_framework
 import sound
 import stage_data
 import story_data
-from ui import img, draw_tl, draw_number, draw_hint_bar, inside, Button
+from ui import img, draw_tl, draw_number, inside, Button
 
 COLUMNS = 10
 TILE = 104
@@ -176,4 +176,3 @@ def draw():
         for k in range(3):   # 별 3개 (28x28), 타일 아래 테두리에 걸치게
             star = img('windows/star_small_full' if k < stars(stage) else 'windows/star_small_empty')
             draw_tl(star, left + 4 + 34 * k, top + STARS_TOP)
-    draw_hint_bar('클릭: 선택   한 번 더 클릭 / Enter: 플레이 (노란 번호 = 맵 있음)   F1: 편집 모드', 24, 672)
