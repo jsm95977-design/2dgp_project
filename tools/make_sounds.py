@@ -185,7 +185,7 @@ def jingles():
 
 
 # ---------- BGM ----------
-def song(name, bpm, chords, melody, bass_pattern, hat=True, lead_duty=0.25, lead_vol=0.22):
+def song(name, bpm, chords, melody, bass_pattern, hat=True, lead_duty=0.25, lead_vol=0.22, lead_wave='pulse'):
     """chords: 마디별 (베이스 근음, 화음 3음). melody: 16분음 단위 [(음 또는 None, 길이)].
     끝과 처음이 이어지게 정확히 마디 수만큼 만든다 (반복 재생용)."""
     step = 60.0 / bpm / 4                 # 16분음 길이
@@ -194,8 +194,8 @@ def song(name, bpm, chords, melody, bass_pattern, hat=True, lead_duty=0.25, lead
     pos = 0
     for n, d in melody:
         if n:
-            t.tone(pos * step, d * step * 0.95, note_freq(n), duty=lead_duty, vol=lead_vol, release=min(0.06, d * step * 0.4),
-                   vibrato=1 if d >= 4 else 0)
+            t.tone(pos * step, d * step * 0.95, note_freq(n), wave=lead_wave, duty=lead_duty, vol=lead_vol,
+                   release=min(0.06, d * step * 0.4), vibrato=1 if d >= 4 else 0)
         pos += d
     assert pos == bars * 16, (name, pos, bars * 16)
     for b, (root, triad) in enumerate(chords):
@@ -246,8 +246,27 @@ def bgm():
     song('bgm_play', 128, chords, melody, [(0, 0), (4, 1), (6, 0), (8, 0), (12, 1), (14, 0)])
 
 
+
+def bgm_space():
+    # 우주 (시연 스테이지): 신비로운 A 단조 (Am - F - C - G) + (Am - F - Dm - E), 8마디. 리드는 부드러운 삼각파
+    chords = [('A2', ['A4', 'C5', 'E5']), ('F2', ['F4', 'A4', 'C5']), ('C3', ['C5', 'E5', 'G4']), ('G2', ['G4', 'B4', 'D5']),
+              ('A2', ['A4', 'C5', 'E5']), ('F2', ['F4', 'A4', 'C5']), ('D3', ['D5', 'F4', 'A4']), ('E2', ['E4', 'G#4', 'B4'])]
+    melody = [
+        ('E5', 4), ('A5', 4), ('C6', 4), ('B5', 4),
+        ('A5', 6), ('G5', 2), ('F5', 4), ('E5', 4),
+        ('G5', 4), ('C6', 4), ('E6', 4), ('D6', 4),
+        ('D6', 8), ('B5', 4), ('G5', 4),
+        ('E5', 2), ('A5', 2), ('C6', 2), ('E6', 2), ('D6', 4), ('C6', 4),
+        ('C6', 4), ('A5', 4), ('F5', 4), ('A5', 4),
+        ('D6', 4), ('C6', 2), ('A5', 2), ('F5', 4), ('D5', 4),
+        ('E5', 4), ('G#5', 4), ('B5', 8),
+    ]
+    song('bgm_space', 112, chords, melody, [(0, 0), (6, 0), (8, 1), (14, 0)], lead_wave='tri', lead_vol=0.3)
+
+
 if __name__ == '__main__':
     sfx()
     jingles()
     bgm()
+    bgm_space()
     print('saved to', OUT, sorted(os.listdir(OUT)))

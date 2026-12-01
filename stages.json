@@ -2,7 +2,7 @@
  "1": {
   "turns": 10,
   "goal_type": "lines",
-  "goal": 1,
+  "goal": 3,
   "goal_color": "red",
   "message": "앞면의 지금 색 칸이 블록이 돼! 빈칸을 채워 한 줄을 지워 봐",
   "cells": [

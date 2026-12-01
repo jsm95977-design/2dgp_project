@@ -38,6 +38,7 @@ OPENING = [
 #   '{지역}/intro'   그 지역에 처음 들어갈 때
 #   '{지역}/middle1', '{지역}/middle2'   지역 스테이지의 1/3, 2/3 지점을 처음 깼을 때
 #   '{지역}/clear'   지역 마지막 스테이지를 처음 깼을 때 (우주는 이어서 'ending')
+import stage_data
 import story_earth_space
 
 
@@ -113,6 +114,8 @@ def region_of(stage):
 
 def stage_label(stage):
     """화면에 보일 스테이지 이름 (예: '지구 3')"""
+    if stage == stage_data.DEMO_STAGE:
+        return '시연'
     i, local = region_of(stage)
     return '%s %d' % (REGIONS[i]['name'], local)
 
@@ -193,6 +196,8 @@ def stories_after_clear(stage):
 def stage_stories(stage):
     """stage에 붙은 이야기 id 목록 (본 것과 상관없이, 다시 보기용).
     지역 스테이지의 1/3, 2/3 지점이면 중간 이야기, 마지막 스테이지면 클리어 이야기 (우주는 엔딩까지)"""
+    if stage == stage_data.DEMO_STAGE:
+        return []
     i, local = region_of(stage)
     key = REGIONS[i]['key']
     if key not in REGION_STORIES:

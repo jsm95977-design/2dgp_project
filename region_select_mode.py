@@ -10,7 +10,7 @@
 """
 import sys
 
-from pico2d import SDL_KEYDOWN, SDLK_ESCAPE, SDLK_F1, SDL_MOUSEMOTION, SDL_MOUSEBUTTONDOWN, SDL_BUTTON_LEFT
+from pico2d import SDL_KEYDOWN, SDLK_ESCAPE, SDLK_F1, SDLK_F2, SDL_MOUSEMOTION, SDL_MOUSEBUTTONDOWN, SDL_BUTTON_LEFT
 
 import game_framework
 import sound
@@ -72,6 +72,12 @@ def show_story(i):
     opening_mode.play(scenes, lambda: game_framework.change_mode(sys.modules[__name__]))
 
 
+def start_demo():
+    import play_mode
+    play_mode.stage = stage_data.DEMO_STAGE
+    game_framework.change_mode(play_mode)
+
+
 def go_back():
     import mode_select_mode
     game_framework.change_mode(mode_select_mode)
@@ -110,6 +116,9 @@ def handle_events(events):
             return
         if event.type == SDL_KEYDOWN and event.key == SDLK_F1 and hover is not None:
             open_region(hover, story=False)       # 편집용: 잠긴 지역도 들어간다 (이야기 없이)
+            return
+        if event.type == SDL_KEYDOWN and event.key == SDLK_F2:
+            start_demo()                          # 시연용 스테이지 (번호·기록과 상관없음)
             return
         if back_button.handle_event(event):
             go_back()

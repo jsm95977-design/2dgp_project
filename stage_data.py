@@ -23,6 +23,9 @@ from config import BOARD_SIZE, COLORS
 
 STAGE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'stages.json')
 PROGRESS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'stage_progress.json')   # 클리어 기록
+# 시연용 스테이지: 지역 번호와 상관없이 지역 선택에서 F2로 들어간다. 맵은 따로 저장하고 기록도 남기지 않는다.
+DEMO_STAGE = 1000
+DEMO_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'demo_stage.json')
 DEFAULT_TURNS = 10
 DEFAULT_GOAL_LINES = 3
 TURNS_RANGE = (1, 99)
@@ -80,7 +83,7 @@ VALID_VALUES = {
     'steel': (0,),
     'bomb': (1, 2, 3),       # 남은 턴
     'sun': (0,),             # 맵에서는 항상 활성화 전
-    'moon': (0,),            # 맵에서는 항상 빈 달에서 시작
+    'moon': (0, 1, 2, 3),    # 편집 모드는 빈 달만 놓는다. 시연 맵은 반달부터 시작
 }
 
 
@@ -95,7 +98,17 @@ def clamp(value, low, high):
 
 
 def load(stage):
+    if stage == DEMO_STAGE:
+        return load_demo()
     return load_all().get(stage, empty_stage())
+
+
+def load_demo():
+    try:
+        with open(DEMO_FILE, encoding='utf-8') as f:
+            return normalize(json.load(f))
+    except (OSError, ValueError):
+        return empty_stage()
 
 
 def has_map(stage):
@@ -113,7 +126,9 @@ def load_progress():
 
 
 def record_result(stage, stars, score):
-    """별과 점수는 더 좋을 때만 덮어쓴다 (실패는 stars=0)"""
+    """별과 점수는 더 좋을 때만 덮어쓴다 (실패는 stars=0). 시연 스테이지는 남기지 않는다"""
+    if stage == DEMO_STAGE:
+        return
     progress = load_progress()
     old = progress.get(stage, {'stars': 0, 'best': 0})
     progress[stage] = {'stars': max(old['stars'], stars), 'best': max(old['best'], score)}

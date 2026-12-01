@@ -101,7 +101,10 @@ class Game:
         self.stars = 0
         if self.stage:
             data = stage_data.load(self.stage)
-            ui.set_skin(story_data.REGIONS[story_data.region_of(self.stage)[0]]['key'])   # 지구·우주 스킨
+            if self.stage == stage_data.DEMO_STAGE:
+                ui.set_skin('space')                       # 시연 스테이지는 우주 스킨
+            else:
+                ui.set_skin(story_data.REGIONS[story_data.region_of(self.stage)[0]]['key'])   # 지구·우주 스킨
             self.board.cells = [list(row) for row in data['cells']]
             self.turn_limit = data['turns']
             self.goal_type, self.goal, self.goal_color = data['goal_type'], data['goal'], data['goal_color']
@@ -241,8 +244,7 @@ class Game:
         """스테이지를 그만두고 그 지역의 스테이지 선택으로 (게임 오버·클리어 연출 중에는 무시)"""
         if self.state in (STATE_OVER, STATE_CLEAR):
             return
-        import stage_select_mode
-        stage_select_mode.show(self.stage)
+        leave_to_select(self.stage)
 
     def pass_turn(self):
         if self.stage or not self.can_act():     # 스테이지 모드에는 패스가 없다
@@ -513,6 +515,16 @@ class Game:
             draw_tl(block, left + CELL * c, top + CELL * r)
 
 
+def leave_to_select(stage):
+    """스테이지를 나갈 때 갈 화면: 그 지역의 스테이지 선택, 시연 스테이지는 지역 선택"""
+    if stage == stage_data.DEMO_STAGE:
+        import region_select_mode
+        game_framework.change_mode(region_select_mode)
+        return
+    import stage_select_mode
+    stage_select_mode.show(stage)
+
+
 # ---------- 최고 기록 ----------
 def load_highscore():
     try:
@@ -548,7 +560,7 @@ def init():
     global game
     ui.set_skin(None)          # 무한 모드는 기본 스킨 (스테이지면 Game이 지역 스킨으로 바꾼다)
     game = Game()
-    sound.music('bgm_play')
+    sound.music('bgm_space' if game.stage == stage_data.DEMO_STAGE else 'bgm_play')   # 시연 스테이지는 우주 곡
 
 
 def finish():

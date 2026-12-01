@@ -57,9 +57,8 @@ def run_stories(ids, then):
 
 
 def go_stage_select():
-    import stage_select_mode
     stage = play_mode.game.stage
-    run_stories(pending, lambda: stage_select_mode.show(stage))     # 그 스테이지가 든 지역의 선택 화면
+    run_stories(pending, lambda: play_mode.leave_to_select(stage))   # 그 스테이지가 든 지역의 선택 화면
 
 
 def go_next_stage():
